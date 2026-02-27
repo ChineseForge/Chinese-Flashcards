@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>口粒子 — Chinese Particles & Fillers</title>
+<meta name="description" content="Interactive flashcards for learning Chinese particles, fillers, and mood markers. The sounds that make Chinese sound Chinese.">
+<meta property="og:title" content="口粒子 — Chinese Particles & Fillers">
+<meta property="og:description" content="Interactive flashcards for mastering the particles that make Chinese sound natural.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>口</text></svg>">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0a;
+    --bg-raised: #141414;
+    --card-bg: #1a1a1a;
+    --card-border: #252525;
+    --card-hover: #1e1e1e;
+    --accent: #e85d4a;
+    --accent-soft: rgba(232, 93, 74, 0.12);
+    --green: #4ecb71;
+    --green-soft: rgba(78, 203, 113, 0.12);
+    --yellow: #f0c246;
+    --yellow-soft: rgba(240, 194, 70, 0.12);
+    --blue: #5b9ef5;
+    --blue-soft: rgba(91, 158, 245, 0.12);
+    --text: #ebebeb;
+    --text-secondary: #999;
+    --text-muted: #555;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html { height: 100%; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100%;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ─── Layout ─────────────────────────────────────── */
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 16px 120px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── Header ─────────────────────────────────────── */
+  .header {
+    text-align: center;
+    padding: 32px 0 12px;
+    position: relative;
+  }
+
+  .header-logo {
+    font-size: 2rem;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .header h1 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 2px;
+  }
+
+  .header p {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  .header-stats-btn {
+    position: absolute;
+    top: 32px;
+    right: 0;
+    background: none;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all var(--transition);
+  }
+
+  .header-stats-btn:hover { border-color: var(--text-secondary); color: var(--text); }
+
+  /* ─── Category Pills ─────────────────────────────── */
+  .categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+    padding: 12px 0 16px;
+  }
+
+  .cat-pill {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .cat-pill:hover { border-color: var(--text-muted); color: var(--text-secondary); }
+  .cat-pill.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* ─── Stats Row ──────────────────────────────────── */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 0 0 12px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .stats-row span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot.remaining { background: var(--accent); }
+  .dot.known { background: var(--green); }
+  .dot.skip { background: var(--yellow); }
+  .dot.retry { background: var(--blue); }
+
+  /* ─── Progress ───────────────────────────────────── */
+  .progress {
+    width: 100%;
+    height: 2px;
+    background: var(--card-border);
+    border-radius: 1px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--accent));
+    border-radius: 1px;
+    transition: width 0.5s ease;
+  }
+
+  /* ─── Mode Toggle ────────────────────────────────── */
+  .mode-row {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .mode-toggle {
+    display: inline-flex;
+    gap: 2px;
+    background: var(--bg-raised);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    border: 1px solid var(--card-border);
+  }
+
+  .mode-btn {
+    padding: 6px 16px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .mode-btn.active { background: var(--accent); color: #fff; }
+
+  /* ─── Card ───────────────────────────────────────── */
+  .card-viewport {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    perspective: 1000px;
+    margin-bottom: 20px;
+    min-height: 300px;
+    touch-action: pan-y;
+    position: relative;
+  }
+
+  .card-wrapper {
+    width: 100%;
+    max-width: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .card-wrapper.flipped { transform: rotateY(180deg); }
+
+  .card-wrapper.swipe-left {
+    animation: swipeLeft 0.35s ease forwards;
+  }
+
+  .card-wrapper.swipe-right {
+    animation: swipeRight 0.35s ease forwards;
+  }
+
+  .card-wrapper.swipe-up {
+    animation: swipeUp 0.35s ease forwards;
+  }
+
+  @keyframes swipeLeft {
+    to { transform: translateX(-120%) rotate(-8deg); opacity: 0; }
+  }
+
+  @keyframes swipeRight {
+    to { transform: translateX(120%) rotate(8deg); opacity: 0; }
+  }
+
+  @keyframes swipeUp {
+    to { transform: translateY(-100%) scale(0.9); opacity: 0; }
+  }
+
+  @keyframes cardEnter {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .card-wrapper.entering {
+    animation: cardEnter 0.3s ease;
+  }
+
+  .card-face {
+    width: 100%;
+    min-height: 300px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    position: relative;
+  }
+
+  .card-back-face {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    transform: rotateY(180deg);
+  }
+
+  .card-cat {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+  }
+
+  .card-num {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card-streak {
+    position: absolute;
+    bottom: 14px;
+    right: 18px;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+  }
+
+  .card-streak .fire { color: var(--accent); }
+
+  .zh-main {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 4.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .pinyin-main {
+    font-size: 1.15rem;
+    color: var(--accent);
+    text-align: center;
+    font-weight: 400;
+  }
+
+  .en-main {
+    font-size: 1.3rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.4;
+    margin-bottom: 14px;
+  }
+
+  .note-text {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    text-align: center;
+    line-height: 1.65;
+    max-width: 360px;
+  }
+
+  .example-box {
+    margin-top: 16px;
+    padding: 12px 18px;
+    background: rgba(255,255,255,0.025);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--card-border);
+    text-align: center;
+  }
+
+  .example-box .ex-zh {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 1.05rem;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .example-box .ex-en {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+
+  .flip-hint {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    margin-top: 20px;
+    opacity: 0.6;
+  }
+
+  /* ─── Action Buttons ─────────────────────────────── */
+  .actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    padding: 0 0 8px;
+  }
+
+  .act-btn {
+    flex: 1;
+    max-width: 140px;
+    padding: 13px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    user-select: none;
+  }
+
+  .act-btn:active { transform: scale(0.96); }
+  .act-btn.again:hover, .act-btn.again:active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .act-btn.skip:hover, .act-btn.skip:active { border-color: var(--yellow); color: var(--yellow); background: var(--yellow-soft); }
+  .act-btn.know:hover, .act-btn.know:active { border-color: var(--green); color: var(--green); background: var(--green-soft); }
+
+  /* ─── Keyboard Hint ──────────────────────────────── */
+  .keys-hint {
+    text-align: center;
+    padding: 8px 0;
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    opacity: 0.5;
+  }
+
+  .kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    border: 1px solid var(--text-muted);
+    border-radius: 3px;
+    font-size: 0.58rem;
+    margin: 0 1px;
+    vertical-align: middle;
+  }
+
+  @media (pointer: coarse) {
+    .keys-hint { display: none; }
+  }
+
+  /* ─── Complete Screen ────────────────────────────── */
+  .complete {
+    text-align: center;
+    padding: 48px 20px;
+    animation: cardEnter 0.4s ease;
+  }
+
+  .complete-icon { font-size: 3rem; margin-bottom: 12px; }
+
+  .complete h2 {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .complete .sub { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 28px; }
+
+  .complete-grid {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-bottom: 32px;
+  }
+
+  .cg-item { text-align: center; }
+  .cg-num { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cg-label { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+  .restart-btn {
+    padding: 13px 36px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.88rem;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .restart-btn:hover { background: var(--accent); color: #fff; }
+
+  /* ─── Stats Modal ────────────────────────────────── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-xl);
+    padding: 28px 24px;
+    max-width: 400px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    animation: modalIn 0.25s ease;
+  }
+
+  @keyframes modalIn {
+    from { transform: scale(0.95) translateY(10px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal h3 {
+    font-size: 1rem;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .modal-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 0.82rem;
+  }
+
+  .modal-stat-row:last-child { border-bottom: none; }
+  .modal-stat-row .label { color: var(--text-secondary); }
+  .modal-stat-row .value { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .modal-section {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .modal-section h4 {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+
+  .mastery-bar-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.75rem;
+  }
+
+  .mastery-label {
+    width: 80px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mastery-track {
+    flex: 1;
+    height: 4px;
+    background: var(--card-border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .mastery-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .mastery-pct {
+    width: 36px;
+    text-align: right;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .reset-btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .reset-btn:hover { border-color: #dc2626; color: #dc2626; }
+
+  /* ─── Responsive ─────────────────────────────────── */
+  @media (max-width: 420px) {
+    .zh-main { font-size: 3.5rem; }
+    .card-face { padding: 36px 18px; min-height: 260px; }
+    .card-viewport { min-height: 260px; }
+  }
+
+  @media (min-width: 640px) {
+    .app { padding-bottom: 80px; }
+  }
+
+  /* ─── Selection ──────────────────────────────────── */
+  ::selection { background: var(--accent); color: #fff; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+// ─── Data ──────────────────────────────────────────────
+const DATA = [
+  {
+    id: "affirm",
+    category: "Affirmative / Thinking",
+    cards: [
+      { id:"c01", zh:"嗯", pinyin:"ng / ǹg", en:"mm-hmm, uh-huh", note:"The universal acknowledgment sound. You definitely know this one already." },
+      { id:"c02", zh:"唔", pinyin:"ń / ńg", en:"hmm, mm", note:"Another variant — more Cantonese-influenced but widely used." },
+      { id:"c03", zh:"哦", pinyin:"ó / ò", en:"oh, I see", note:"Rising tone ó = surprise. Falling tone ò = acknowledgment.", example: { zh:"好變態哦", en:"So perverted, oh my" }},
+      { id:"c04", zh:"啊", pinyin:"a", en:"ah, oh", note:"Chameleon particle — tone shifts based on the sound before it. Very versatile." },
+      { id:"c05", zh:"欸", pinyin:"ēi / éi", en:"hey, wait", note:"Getting someone's attention. Like tapping them on the shoulder with your voice." }
+    ]
+  },
+  {
+    id: "hesit",
+    category: "Hesitation / Fillers",
+    cards: [
+      { id:"c06", zh:"呃", pinyin:"è", en:"uh, um", note:"The thinking/hesitating sound. Chinese \"uh.\"" },
+      { id:"c07", zh:"那個", pinyin:"nà ge", en:"um, like (filler)", note:"Literally \"that one\" but THE most common filler word.", example: { zh:"我那個...那個...就是...", en:"I, um... like... it's just..." }},
+      { id:"c08", zh:"就是", pinyin:"jiù shì", en:"like, you know (filler)", note:"Literally \"exactly/precisely\" but constantly used as filler — Chinese \"you know.\"" },
+      { id:"c09", zh:"這個", pinyin:"zhè ge", en:"um, this... (filler)", note:"\"This one\" — same filler energy as 那個. Interchangeable when stalling." }
+    ]
+  },
+  {
+    id: "response",
+    category: "Response Particles",
+    cards: [
+      { id:"c10", zh:"嘿", pinyin:"hēi", en:"hey", note:"Borrowed from English. Very casual. You used this: 嘿，華人朋友們！" },
+      { id:"c11", zh:"哇", pinyin:"wā", en:"wow", note:"Same energy as English \"wow.\" Universal." },
+      { id:"c12", zh:"哎", pinyin:"āi", en:"hey / alas", note:"Dual purpose: calling attention OR sighing. Context does the work." },
+      { id:"c13", zh:"哎呀", pinyin:"āi ya", en:"oh my, oops", note:"The classic exclamation. Surprise, mild frustration, \"oh dear.\"" },
+      { id:"c14", zh:"哟", pinyin:"yo", en:"oh, hey", note:"Surprise or emphasis. Punchy and expressive." }
+    ]
+  },
+  {
+    id: "dismiss",
+    category: "Dismissive / Attitude",
+    cards: [
+      { id:"c15", zh:"呸", pinyin:"pēi", en:"bah, ptui", note:"Spitting-sound of disgust. Dramatic and satisfying." },
+      { id:"c16", zh:"哼", pinyin:"hēng", en:"hmph", note:"Disdain in a single syllable. Arms-crossed energy." },
+      { id:"c17", zh:"嘁", pinyin:"qī", en:"pfft, tsk", note:"Dismissive. \"Yeah, right\" energy." },
+      { id:"c18", zh:"嘖", pinyin:"zé", en:"tsk tsk", note:"Disapproval OR amazement. The tongue-click sound." }
+    ]
+  },
+  {
+    id: "mood",
+    category: "Sentence-Final Mood",
+    cards: [
+      { id:"c19", zh:"啦", pinyin:"la", en:"softener (了 + 啊)", note:"Combines 了 + 啊. Softens statements. Used MUCH more in Taiwan than mainland." },
+      { id:"c20", zh:"嘛", pinyin:"ma", en:"obviously, of course", note:"Slightly defensive or explanatory. \"Well, obviously...\"", example: { zh:"我也不知道嘛！", en:"I don't know either, obviously!" }},
+      { id:"c21", zh:"咯", pinyin:"lo", en:"casual 了 variant", note:"More casual, slightly cute version of 了. Softens the finality." },
+      { id:"c22", zh:"喔", pinyin:"ō", en:"oh, I see", note:"Realization particle. The lightbulb-moment sound." }
+    ]
+  },
+  {
+    id: "taiwan",
+    category: "Taiwanese-Specific",
+    cards: [
+      { id:"c23", zh:"齁", pinyin:"hōu", en:"obviously / complaint", note:"Taiwanese particle from Hokkien influence. Shows obviousness or mild complaint." },
+      { id:"c24", zh:"捏", pinyin:"nie", en:"cute 呢 variant", note:"Taiwanese cute particle. Like 呢 but softer/cuter.", example: { zh:"是這樣捏", en:"It's like this~" }}
+    ]
+  },
+  {
+    id: "question",
+    category: "Question Particles",
+    cards: [
+      { id:"c25", zh:"咦", pinyin:"yí", en:"huh?", note:"Mild surprise. \"Wait, what?\" with curiosity, not alarm." },
+      { id:"c26", zh:"啥", pinyin:"shá", en:"what? (casual)", note:"Casual/dialectal short form of 什麼. Quick and punchy." },
+      { id:"c27", zh:"嘛", pinyin:"má", en:"what? why?", note:"Questioning with slight annoyance. Note: same character as the 'obviously' particle but different tone! má vs ma." }
+    ]
+  },
+  {
+    id: "internet",
+    category: "Internet / Typed",
+    cards: [
+      { id:"c28", zh:"嘻嘻", pinyin:"xī xī", en:"hehe (giggling)", note:"Lighter, giggly laugh. Playful energy." },
+      { id:"c29", zh:"哈哈", pinyin:"hā hā", en:"haha", note:"Standard laugh. Stack more 哈's for bigger laughs." },
+      { id:"c30", zh:"嘿嘿", pinyin:"hēi hēi", en:"hehe (mischievous)", note:"Slightly sneaky or mischievous laugh. Up-to-something energy." },
+      { id:"c31", zh:"嗯嗯", pinyin:"ńg ńg", en:"uh-huh, yeah yeah", note:"Doubled 嗯 for emphasis. More engaged than a single 嗯." }
+    ]
+  }
+];
+
+// ─── Storage ───────────────────────────────────────────
+const STORAGE_KEY = 'particles_v2';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { mastery: {}, totalSessions: 0, totalCards: 0, bestStreak: 0 };
+}
+
+function saveData(data) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+function getMastery(cardId) {
+  const data = loadData();
+  return data.mastery[cardId] || { correct: 0, seen: 0, streak: 0 };
+}
+
+function recordResult(cardId, known) {
+  const data = loadData();
+  if (!data.mastery[cardId]) data.mastery[cardId] = { correct: 0, seen: 0, streak: 0 };
+  const m = data.mastery[cardId];
+  m.seen++;
+  if (known) { m.correct++; m.streak++; }
+  else { m.streak = 0; }
+  data.totalCards++;
+  if (m.streak > (data.bestStreak || 0)) data.bestStreak = m.streak;
+  saveData(data);
+}
+
+function endSession() {
+  const data = loadData();
+  data.totalSessions = (data.totalSessions || 0) + 1;
+  saveData(data);
+}
+
+function resetAllData() {
+  localStorage.removeItem(STORAGE_KEY);
+}
+
+// ─── State ─────────────────────────────────────────────
+let state = {
+  mode: 'zh-first',
+  activeCategories: new Set(DATA.map(c => c.id)),
+  deck: [],
+  idx: 0,
+  flipped: false,
+  known: 0,
+  skipped: 0,
+  again: [],
+  phase: 'playing',
+  showModal: false,
+  animating: false,
+  streak: 0,
+};
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildDeck() {
+  let cards = [];
+  DATA.forEach(cat => {
+    if (state.activeCategories.has(cat.id)) {
+      cat.cards.forEach(c => cards.push({ ...c, category: cat.category, catId: cat.id }));
+    }
+  });
+  // Weight: cards with lower mastery appear earlier
+  cards = cards.map(c => {
+    const m = getMastery(c.id);
+    const weight = m.seen === 0 ? 0 : m.correct / m.seen;
+    return { ...c, _weight: weight };
+  });
+  cards.sort((a, b) => a._weight - b._weight);
+  // Shuffle within similar weight bands
+  const bands = [];
+  let band = [cards[0]];
+  for (let i = 1; i < cards.length; i++) {
+    if (Math.abs(cards[i]._weight - cards[i-1]._weight) < 0.15) {
+      band.push(cards[i]);
+    } else {
+      bands.push(shuffle(band));
+      band = [cards[i]];
+    }
+  }
+  bands.push(shuffle(band));
+  return bands.flat();
+}
+
+function reset() {
+  state.deck = buildDeck();
+  state.idx = 0;
+  state.flipped = false;
+  state.known = 0;
+  state.skipped = 0;
+  state.again = [];
+  state.phase = 'playing';
+  state.streak = 0;
+  state.animating = false;
+}
+
+// ─── Touch Handling ────────────────────────────────────
+let touchStart = null;
+let touchDelta = null;
+
+function onTouchStart(e) {
+  if (state.phase !== 'playing' || state.animating) return;
+  const t = e.touches[0];
+  touchStart = { x: t.clientX, y: t.clientY, time: Date.now() };
+  touchDelta = null;
+}
+
+function onTouchMove(e) {
+  if (!touchStart) return;
+  const t = e.touches[0];
+  touchDelta = { x: t.clientX - touchStart.x, y: t.clientY - touchStart.y };
+}
+
+function onTouchEnd(e) {
+  if (!touchStart || !touchDelta) { touchStart = null; return; }
+  const elapsed = Date.now() - touchStart.time;
+  const absX = Math.abs(touchDelta.x);
+  const absY = Math.abs(touchDelta.y);
+
+  if (elapsed < 500 && (absX > 60 || absY > 60)) {
+    if (absX > absY) {
+      if (touchDelta.x > 0) doAction('know', 'swipe-right');
+      else doAction('again', 'swipe-left');
+    } else if (touchDelta.y < -60) {
+      doAction('skip', 'swipe-up');
+    }
+  }
+  touchStart = null;
+  touchDelta = null;
+}
+
+// ─── Actions ───────────────────────────────────────────
+function doAction(action, animClass) {
+  if (state.animating) return;
+  const card = state.deck[state.idx];
+
+  if (action === 'know') {
+    state.known++;
+    state.streak++;
+    recordResult(card.id, true);
+  } else if (action === 'skip') {
+    state.skipped++;
+    state.streak = 0;
+    recordResult(card.id, false);
+  } else if (action === 'again') {
+    state.again.push(card);
+    state.streak = 0;
+  }
+
+  if (animClass) {
+    state.animating = true;
+    const wrapper = document.querySelector('.card-wrapper');
+    if (wrapper) {
+      wrapper.classList.add(animClass);
+      setTimeout(() => { advance(); }, 300);
+    } else {
+      advance();
+    }
+  } else {
+    advance();
+  }
+}
+
+function advance() {
+  state.idx++;
+  state.flipped = false;
+  state.animating = false;
+
+  if (state.idx >= state.deck.length) {
+    if (state.again.length > 0) {
+      state.deck = shuffle([...state.again]);
+      state.again = [];
+      state.idx = 0;
+    } else {
+      state.phase = 'complete';
+      endSession();
+    }
+  }
+  render();
+}
+
+function flip() {
+  if (state.animating) return;
+  state.flipped = !state.flipped;
+  render();
+}
+
+function toggleCat(id) {
+  if (state.activeCategories.has(id)) {
+    if (state.activeCategories.size > 1) state.activeCategories.delete(id);
+  } else {
+    state.activeCategories.add(id);
+  }
+  reset();
+  render();
+}
+
+function setMode(m) {
+  state.mode = m;
+  state.flipped = false;
+  render();
+}
+
+// ─── Render ────────────────────────────────────────────
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  if (attrs) {
+    Object.entries(attrs).forEach(([k, v]) => {
+      if (k === 'class') el.className = v;
+      else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
+      else el.setAttribute(k, v);
+    });
+  }
+  children.flat().forEach(c => {
+    if (c == null) return;
+    el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+  });
+  return el;
+}
+
+function renderCategories() {
+  return h('div', { class: 'categories' },
+    DATA.map(cat =>
+      h('button', {
+        class: 'cat-pill' + (state.activeCategories.has(cat.id) ? ' active' : ''),
+        onClick: () => toggleCat(cat.id)
+      }, cat.category)
+    )
+  );
+}
+
+function renderStatsModal() {
+  const data = loadData();
+  const allCards = DATA.flatMap(c => c.cards);
+
+  const catStats = DATA.map(cat => {
+    const cards = cat.cards;
+    const total = cards.length;
+    const mastered = cards.filter(c => {
+      const m = data.mastery[c.id];
+      return m && m.seen >= 2 && (m.correct / m.seen) >= 0.7;
+    }).length;
+    return { name: cat.category, mastered, total, pct: total ? Math.round(mastered / total * 100) : 0 };
+  });
+
+  const overlay = h('div', { class: 'modal-overlay', onClick: (e) => { if (e.target === e.currentTarget) { state.showModal = false; render(); } } },
+    h('div', { class: 'modal' },
+      h('h3', null,
+        '学习统计',
+        h('button', { class: 'modal-close', onClick: () => { state.showModal = false; render(); } }, '✕')
+      ),
+      h('div', null,
+        h('div', { class: 'modal-stat-row' },
+          h('span', { class: 'label' }, 'Total sessions'),
+          h('span', { class: 'value' }, String(data.totalSessions || 0))
+        ),
+        h('div', { class: 'modal-stat-row' },
+          h('span', { class: 'label' }, 'Cards reviewed'),
+          h('span', { class: 'value' }, String(data.totalCards || 0))
+        ),
+        h('div', { class: 'modal-stat-row' },
+          h('span', { class: 'label' }, 'Best streak'),
+          h('span', { class: 'value' }, String(data.bestStreak || 0))
+        )
+      ),
+      h('div', { class: 'modal-section' },
+        h('h4', null, 'Mastery by Category'),
+        ...catStats.map(cs =>
+          h('div', { class: 'mastery-bar-container' },
+            h('span', { class: 'mastery-label', title: cs.name }, cs.name.split(' ')[0]),
+            h('div', { class: 'mastery-track' },
+              h('div', { class: 'mastery-fill', style: {
+                width: cs.pct + '%',
+                background: cs.pct >= 70 ? 'var(--green)' : cs.pct >= 40 ? 'var(--yellow)' : 'var(--accent)'
+              }})
+            ),
+            h('span', { class: 'mastery-pct' }, cs.pct + '%')
+          )
+        )
+      ),
+      h('button', { class: 'reset-btn', onClick: () => { if (confirm('Reset all progress? This cannot be undone.')) { resetAllData(); state.showModal = false; render(); } } }, 'Reset All Progress')
+    )
+  );
+  return overlay;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  const total = state.deck.length;
+  const remaining = total - state.idx;
+  const progress = total > 0 ? (state.idx / total) * 100 : 0;
+
+  // Header
+  app.appendChild(
+    h('div', { class: 'header' },
+      h('span', { class: 'header-logo' }, '口'),
+      h('h1', null, 'Particles & Fillers'),
+      h('p', null, 'The sounds that make Chinese sound Chinese'),
+      h('button', { class: 'header-stats-btn', onClick: () => { state.showModal = true; render(); } }, '📊 Stats')
+    )
+  );
+
+  // Categories
+  app.appendChild(renderCategories());
+
+  if (state.phase === 'complete') {
+    const complete = h('div', { class: 'complete' },
+      h('div', { class: 'complete-icon' }, '做得好'),
+      h('h2', null, 'Round Complete'),
+      h('p', { class: 'sub' }, 'Session saved to your stats'),
+      h('div', { class: 'complete-grid' },
+        h('div', { class: 'cg-item' },
+          h('div', { class: 'cg-num', style: { color: 'var(--green)' } }, String(state.known)),
+          h('div', { class: 'cg-label' }, 'Known')
+        ),
+        h('div', { class: 'cg-item' },
+          h('div', { class: 'cg-num', style: { color: 'var(--yellow)' } }, String(state.skipped)),
+          h('div', { class: 'cg-label' }, 'Skipped')
+        ),
+        h('div', { class: 'cg-item' },
+          h('div', { class: 'cg-num', style: { color: 'var(--accent)' } }, String(state.streak)),
+          h('div', { class: 'cg-label' }, 'Best Run')
+        )
+      ),
+      h('button', { class: 'restart-btn', onClick: () => { reset(); render(); } }, 'Go Again')
+    );
+    app.appendChild(complete);
+
+    if (state.showModal) app.appendChild(renderStatsModal());
+    return;
+  }
+
+  const card = state.deck[state.idx];
+  if (!card) return;
+
+  const mastery = getMastery(card.id);
+  const streakDisplay = state.streak >= 3 ? `🔥 ${state.streak}` : '';
+
+  // Stats row
+  app.appendChild(
+    h('div', { class: 'stats-row' },
+      h('span', null, h('span', { class: 'dot remaining' }), `${remaining}`),
+      h('span', null, h('span', { class: 'dot known' }), `${state.known}`),
+      h('span', null, h('span', { class: 'dot skip' }), `${state.skipped}`),
+      state.again.length > 0 ? h('span', null, h('span', { class: 'dot retry' }), `+${state.again.length}`) : null
+    )
+  );
+
+  // Progress
+  app.appendChild(
+    h('div', { class: 'progress' },
+      h('div', { class: 'progress-bar', style: { width: progress + '%' } })
+    )
+  );
+
+  // Mode toggle
+  app.appendChild(
+    h('div', { class: 'mode-row' },
+      h('div', { class: 'mode-toggle' },
+        h('button', { class: 'mode-btn' + (state.mode === 'zh-first' ? ' active' : ''), onClick: () => setMode('zh-first') }, '中 → EN'),
+        h('button', { class: 'mode-btn' + (state.mode === 'en-first' ? ' active' : ''), onClick: () => setMode('en-first') }, 'EN → 中')
+      )
+    )
+  );
+
+  // Card
+  const frontChildren = state.mode === 'zh-first'
+    ? [h('div', { class: 'zh-main' }, card.zh), h('div', { class: 'pinyin-main' }, card.pinyin)]
+    : [h('div', { class: 'en-main' }, card.en)];
+
+  const backChildren = state.mode === 'zh-first'
+    ? [
+        h('div', { class: 'en-main' }, card.en),
+        h('div', { class: 'note-text' }, card.note),
+        card.example ? h('div', { class: 'example-box' },
+          h('span', { class: 'ex-zh' }, card.example.zh),
+          h('span', { class: 'ex-en' }, card.example.en)
+        ) : null
+      ]
+    : [
+        h('div', { class: 'zh-main' }, card.zh),
+        h('div', { class: 'pinyin-main' }, card.pinyin),
+        h('div', { class: 'note-text', style: { marginTop: '14px' } }, card.note),
+        card.example ? h('div', { class: 'example-box' },
+          h('span', { class: 'ex-zh' }, card.example.zh),
+          h('span', { class: 'ex-en' }, card.example.en)
+        ) : null
+      ];
+
+  const wrapper = h('div', { class: 'card-wrapper entering' + (state.flipped ? ' flipped' : ''), onClick: flip },
+    h('div', { class: 'card-face' },
+      h('div', { class: 'card-cat' }, card.category),
+      h('div', { class: 'card-num' }, `${state.idx + 1} / ${total}`),
+      ...frontChildren,
+      h('div', { class: 'flip-hint' }, 'tap to flip')
+    ),
+    h('div', { class: 'card-face card-back-face' },
+      h('div', { class: 'card-cat' }, card.category),
+      h('div', { class: 'card-num' }, `${state.idx + 1} / ${total}`),
+      ...backChildren.filter(Boolean),
+      streakDisplay ? h('div', { class: 'card-streak' }, h('span', { class: 'fire' }, streakDisplay)) : null
+    )
+  );
+
+  const viewport = h('div', { class: 'card-viewport' }, wrapper);
+  viewport.addEventListener('touchstart', onTouchStart, { passive: true });
+  viewport.addEventListener('touchmove', onTouchMove, { passive: true });
+  viewport.addEventListener('touchend', onTouchEnd, { passive: true });
+  app.appendChild(viewport);
+
+  // Actions
+  app.appendChild(
+    h('div', { class: 'actions' },
+      h('button', { class: 'act-btn again', onClick: () => doAction('again', 'swipe-left') }, '↩ Again'),
+      h('button', { class: 'act-btn skip', onClick: () => doAction('skip', 'swipe-up') }, '↑ Skip'),
+      h('button', { class: 'act-btn know', onClick: () => doAction('know', 'swipe-right') }, '✓ Know')
+    )
+  );
+
+  // Keyboard hint
+  app.appendChild(
+    h('div', { class: 'keys-hint' },
+      h('span', { class: 'kbd' }, 'Space'), ' flip  ',
+      h('span', { class: 'kbd' }, '←'), ' again  ',
+      h('span', { class: 'kbd' }, '↓'), ' skip  ',
+      h('span', { class: 'kbd' }, '→'), ' know'
+    )
+  );
+
+  if (state.showModal) app.appendChild(renderStatsModal());
+}
+
+// ─── Keyboard ──────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (state.showModal) {
+    if (e.key === 'Escape') { state.showModal = false; render(); }
+    return;
+  }
+  if (state.phase === 'complete') {
+    if (e.key === 'Enter') { reset(); render(); }
+    return;
+  }
+  if (state.animating) return;
+  if (e.code === 'Space') { e.preventDefault(); flip(); }
+  if (e.code === 'ArrowRight') { e.preventDefault(); doAction('know', 'swipe-right'); }
+  if (e.code === 'ArrowDown') { e.preventDefault(); doAction('skip', 'swipe-up'); }
+  if (e.code === 'ArrowLeft') { e.preventDefault(); doAction('again', 'swipe-left'); }
+});
+
+// ─── Init ──────────────────────────────────────────────
+reset();
+render();
+</script>
+</body>
+</html>
